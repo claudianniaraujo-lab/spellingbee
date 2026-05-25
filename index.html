@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Escola Máxima | Spelling Bee</title>
+  <style>
+    :root {
+      --blue: #061c5f;
+      --yellow: #ffc400;
+      --orange: #ff7a00;
+      --cream: #fff7d9;
+      --white: #ffffff;
+      --text: #1f2937;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: Arial, Helvetica, sans-serif;
+      color: var(--text);
+      background:
+        linear-gradient(rgba(255,255,255,.82), rgba(255,255,255,.9)),
+        radial-gradient(circle at 20% 20%, rgba(255, 196, 0, .42), transparent 28%),
+        radial-gradient(circle at 85% 15%, rgba(255, 122, 0, .25), transparent 28%),
+        repeating-linear-gradient(120deg, rgba(6, 28, 95, .08) 0 18px, rgba(255, 196, 0, .12) 18px 36px);
+      background-attachment: fixed;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    main {
+      width: min(720px, 100%);
+      background: rgba(255, 255, 255, .92);
+      border: 1px solid rgba(255, 255, 255, .9);
+      border-radius: 32px;
+      box-shadow: 0 20px 50px rgba(6, 28, 95, .18);
+      padding: clamp(24px, 5vw, 44px);
+      text-align: center;
+    }
+
+    .logo {
+      width: min(360px, 90%);
+      height: auto;
+      margin-bottom: 22px;
+    }
+
+    h1 {
+      color: var(--blue);
+      font-size: clamp(1.55rem, 4vw, 2.25rem);
+      margin-bottom: 8px;
+      letter-spacing: -0.03em;
+    }
+
+    p {
+      color: #5b6472;
+      line-height: 1.55;
+      margin-bottom: 26px;
+    }
+
+    .box {
+      background: var(--cream);
+      border: 1px solid rgba(255, 196, 0, .45);
+      border-radius: 24px;
+      padding: 22px;
+    }
+
+    label {
+      display: block;
+      text-align: left;
+      font-weight: 800;
+      color: var(--blue);
+      margin-bottom: 8px;
+    }
+
+    input {
+      width: 100%;
+      border: 2px solid rgba(6, 28, 95, .12);
+      border-radius: 18px;
+      padding: 16px 18px;
+      font-size: 1.2rem;
+      outline: none;
+      background: var(--white);
+      margin-bottom: 16px;
+      text-align: center;
+    }
+
+    input:focus {
+      border-color: var(--orange);
+      box-shadow: 0 0 0 4px rgba(255, 122, 0, .14);
+    }
+
+    .buttons {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    button {
+      border: none;
+      border-radius: 18px;
+      padding: 15px 18px;
+      font-size: 1rem;
+      font-weight: 900;
+      cursor: pointer;
+      transition: transform .15s ease, box-shadow .15s ease;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 12px 22px rgba(6, 28, 95, .16);
+    }
+
+    .pronounce {
+      background: var(--blue);
+      color: var(--white);
+    }
+
+    .spell {
+      background: linear-gradient(135deg, var(--yellow), var(--orange));
+      color: var(--blue);
+    }
+
+    .status {
+      min-height: 28px;
+      margin-top: 16px;
+      font-weight: 800;
+      color: var(--blue);
+    }
+
+    .hint {
+      margin-top: 18px;
+      font-size: .9rem;
+      color: #6b7280;
+      margin-bottom: 0;
+    }
+
+    @media (max-width: 520px) {
+      .buttons {
+        grid-template-columns: 1fr;
+      }
+
+      main {
+        border-radius: 24px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <img class="logo" src="assets/logo-spelling-bee.png" alt="Escola Máxima Spelling Bee" />
+
+    <h1>Spelling Bee Practice</h1>
+    <p>Digite uma palavra em inglês e escolha se deseja ouvir a pronúncia completa ou a soletração letra por letra.</p>
+
+    <section class="box">
+      <label for="wordInput">Type your word:</label>
+      <input id="wordInput" type="text" placeholder="Ex.: beautiful" autocomplete="off" />
+
+      <div class="buttons">
+        <button class="pronounce" onclick="pronounceWord()">Pronunciation</button>
+        <button class="spell" onclick="spellWord()">Spelling</button>
+      </div>
+
+      <div class="status" id="status"></div>
+      <p class="hint">A pronúncia usa voz em inglês americano, quando disponível no navegador.</p>
+    </section>
+  </main>
+
+  <script>
+    const input = document.getElementById("wordInput");
+    const statusText = document.getElementById("status");
+
+    function getWord() {
+      return input.value.trim();
+    }
+
+    function getAmericanVoice() {
+      const voices = window.speechSynthesis.getVoices();
+      return voices.find(v => v.lang === "en-US") || voices.find(v => v.lang.startsWith("en")) || null;
+    }
+
+    function speak(text, rate = 0.82) {
+      window.speechSynthesis.cancel();
+
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = "en-US";
+      utterance.rate = rate;
+      utterance.pitch = 1;
+
+      const voice = getAmericanVoice();
+      if (voice) utterance.voice = voice;
+
+      window.speechSynthesis.speak(utterance);
+    }
+
+    function pronounceWord() {
+      const word = getWord();
+
+      if (!word) {
+        statusText.textContent = "Digite uma palavra primeiro.";
+        input.focus();
+        return;
+      }
+
+      statusText.textContent = "Pronouncing: " + word;
+      speak(word, 0.82);
+    }
+
+    function spellWord() {
+      const word = getWord();
+
+      if (!word) {
+        statusText.textContent = "Digite uma palavra primeiro.";
+        input.focus();
+        return;
+      }
+
+      const letters = word
+        .toLowerCase()
+        .split("")
+        .map(char => {
+          if (char === " ") return "space";
+          if (char === "-") return "hyphen";
+          if (char === "'") return "apostrophe";
+          return char;
+        })
+        .join(" ... ");
+
+      statusText.textContent = "Spelling: " + word.toUpperCase();
+      speak(letters, 0.68);
+    }
+
+    input.addEventListener("keydown", function(event) {
+      if (event.key === "Enter") {
+        pronounceWord();
+      }
+    });
+
+    if ("speechSynthesis" in window) {
+      window.speechSynthesis.onvoiceschanged = getAmericanVoice;
+    } else {
+      statusText.textContent = "Este navegador não suporta áudio de voz.";
+    }
+  </script>
+</body>
+</html>
